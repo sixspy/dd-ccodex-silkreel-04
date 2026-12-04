@@ -291,21 +291,47 @@
         const rows = await api("/api/cook-sessions");
         if (list) {
           list.innerHTML = "";
-          list.appendChild(
-            renderTable(
-              [
-                { key: "session_code", label: "场次" },
-                { key: "batch_code", label: "茧批" },
-                { key: "bath_lane", label: "槽列" },
-                {
-                  key: "closed",
-                  label: "状态",
-                  render: (r) => (r.closed ? "已收锅" : "煮茧中"),
-                },
-              ],
-              rows
-            )
+          const table = renderTable(
+            [
+              { key: "session_code", label: "场次" },
+              { key: "batch_code", label: "茧批" },
+              { key: "bath_lane", label: "槽列" },
+              {
+                key: "closed",
+                label: "铜锣/收锅",
+                render: (r) => (r.closed ? "已收锅（铜锣已响）" : "煮茧中（铜锣未响）"),
+              },
+              { key: "closed_at", label: "收锅戳" },
+              { key: "op", label: "操作", render: () => "" },
+            ],
+            rows
           );
+          // 为未收锅场次挂「敲铜锣收锅」按钮；已收锅场次不再给写口。
+          table.querySelectorAll("tbody tr").forEach((tr, i) => {
+            const r = rows[i];
+            const cell = tr.lastElementChild;
+            if (!r.closed) {
+              const btn = el("button", {
+                className: "btn ghost",
+                type: "button",
+                text: "敲铜锣·收锅",
+              });
+              btn.addEventListener("click", async () => {
+                btn.disabled = true;
+                try {
+                  await api("/api/cook-sessions/" + r.id + "/close", { method: "POST" });
+                  reload();
+                } catch (e) {
+                  flash(err, e.message, "err");
+                  btn.disabled = false;
+                }
+              });
+              cell.appendChild(btn);
+            } else {
+              cell.appendChild(el("span", { className: "badge ok", text: "禁再写" }));
+            }
+          });
+          list.appendChild(table);
         }
       } catch (e) {
         flash(err, e.message, "err");
@@ -346,21 +372,87 @@
         const rows = await api("/api/curves");
         if (list) {
           list.innerHTML = "";
-          list.appendChild(
-            renderTable(
-              [
-                { key: "curve_code", label: "曲线号" },
-                { key: "avg_denier", label: "均纤" },
-                { key: "cv_pct", label: "不匀%" },
-                {
-                  key: "sealed",
-                  label: "封存",
-                  render: (r) => (r.sealed ? "已封存" : "草稿"),
+          const table = renderTable(
+            [
+              { key: "curve_code", label: "曲线号" },
+              { key: "avg_denier", label: "均纤" },
+              { key: "cv_pct", label: "不匀%" },
+              { key: "point_count", label: "采样点" },
+              {
+                key: "gong_rung",
+                label: "铜锣",
+                render: (r) => (r.gong_rung ? "已响（已收锅）" : "未响（未收锅）"),
+              },
+              {
+                key: "sealed",
+                label: "封存",
+                render: (r) => (r.sealed ? "已封存" : r.is_shadow ? "影子" : "草稿"),
+              },
+              {
+                key: "sealable",
+                label: "可封态",
+                render: (r) => {
+                  if (r.sealed) return el("span", { className: "badge ok", text: "已盖章" });
+                  // 假绿防线：未收锅/影子/点不足一律亮红并给原因，绝不静默可封。
+                  return r.sealable
+                    ? el("span", { className: "badge ok", text: "可封（真绿）" })
+                    : el("span", { className: "badge lock", text: "禁封：" + (r.seal_block_reason || "条件不足") });
                 },
-              ],
-              rows
-            )
+              },
+              { key: "op", label: "操作", render: () => "" },
+            ],
+            rows
           );
+          table.querySelectorAll("tbody tr").forEach((tr, i) => {
+            const r = rows[i];
+            const cell = tr.lastElementChild;
+            if (r.sealed) {
+              cell.appendChild(el("span", { className: "muted", text: "封存号 " + r.seal_token.slice(0, 8) }));
+              return;
+            }
+            // 写点按钮（草稿/影子皆可补点）。
+            const pointBtn = el("button", { className: "btn ghost", type: "button", text: "写一点" });
+            pointBtn.addEventListener("click", async () => {
+              const den = window.prompt("本点纤度（旦）", "21.2");
+              if (den === null) return;
+              const ten = window.prompt("本点张力（cN）", "3.1");
+              if (ten === null) return;
+              pointBtn.disabled = true;
+              try {
+                await api("/api/curves/" + r.id + "/points", {
+                  method: "POST",
+                  body: { denier: parseFloat(den), tension_cn: parseFloat(ten), use_stub: false },
+                });
+                reload();
+              } catch (e) {
+                flash(err, e.message, "err");
+                pointBtn.disabled = false;
+              }
+            });
+            cell.appendChild(pointBtn);
+            // 正式封存按钮：只在后端口径 sealable=true 时可点；否则禁用并悬浮原因。
+            const sealBtn = el("button", {
+              className: "btn",
+              type: "button",
+              text: "盖正式封存章",
+            });
+            if (!r.sealable) {
+              sealBtn.disabled = true;
+              sealBtn.title = r.seal_block_reason || "条件不足，禁止封存";
+            }
+            sealBtn.addEventListener("click", async () => {
+              sealBtn.disabled = true;
+              try {
+                await api("/api/curves/" + r.id + "/seal", { method: "POST" });
+                reload();
+              } catch (e) {
+                flash(err, e.message, "err");
+                sealBtn.disabled = false;
+              }
+            });
+            cell.appendChild(sealBtn);
+          });
+          list.appendChild(table);
         }
       } catch (e) {
         flash(err, e.message, "err");

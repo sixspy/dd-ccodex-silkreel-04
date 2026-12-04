@@ -24,6 +24,8 @@ def open_db(path: Path | None = None) -> sqlite3.Connection:
     conn = sqlite3.connect(str(p), check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
+    # 写锁忙时短暂等待，供普通写口排队；封存事务会临时归零以实现免等待判负。
+    conn.execute("PRAGMA busy_timeout = 5000")
     return conn
 
 
@@ -209,6 +211,38 @@ CREATE TABLE IF NOT EXISTS stub_cook_bath (
   last_temp_c REAL,
   updated_at TEXT
 );
+
+-- silkreel-04 · 甲路径落库边界（北锅口规定）：
+-- 铜锣未响（煮茧场次未收锅）不得盖正式封存章；影子曲线不得入正式封存区。
+-- 收锅态核验与正式封存写入同处一个库事务，越权 UPDATE/INSERT 当场 RAISE 回滚，
+-- 使「未收锅不得存在正式封存行」成为库内不变量，而非仅靠应用层自觉。
+CREATE TRIGGER IF NOT EXISTS trg_denier_seal_unclosed_insert
+BEFORE INSERT ON denier_curves
+WHEN NEW.sealed = 1
+BEGIN
+  SELECT CASE
+    WHEN (SELECT closed FROM cook_sessions WHERE id = NEW.session_id) IS NULL
+      THEN RAISE(ABORT, '煮茧场次不存在，禁止正式封存纤度曲线')
+    WHEN (SELECT closed FROM cook_sessions WHERE id = NEW.session_id) = 0
+      THEN RAISE(ABORT, '煮茧场次未收锅，铜锣未响，禁止盖正式封存章')
+    WHEN NEW.is_shadow = 1
+      THEN RAISE(ABORT, '影子曲线不得进入正式封存区')
+  END;
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_denier_seal_unclosed_update
+BEFORE UPDATE OF sealed, is_shadow, session_id ON denier_curves
+WHEN NEW.sealed = 1
+BEGIN
+  SELECT CASE
+    WHEN (SELECT closed FROM cook_sessions WHERE id = NEW.session_id) IS NULL
+      THEN RAISE(ABORT, '煮茧场次不存在，禁止正式封存纤度曲线')
+    WHEN (SELECT closed FROM cook_sessions WHERE id = NEW.session_id) = 0
+      THEN RAISE(ABORT, '煮茧场次未收锅，铜锣未响，禁止盖正式封存章')
+    WHEN NEW.is_shadow = 1
+      THEN RAISE(ABORT, '影子曲线不得进入正式封存区')
+  END;
+END;
 """
 
 

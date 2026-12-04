@@ -1,6 +1,7 @@
 """silkreel · 缫丝煮茧纤度封存与丝绞发运台。"""
 from __future__ import annotations
 
+import threading
 from pathlib import Path
 
 from fastapi import FastAPI, Header, HTTPException, Query, Request
@@ -31,17 +32,30 @@ FRONTEND = ROOT / "frontend"
 
 app = FastAPI(title="silkreel", version="1.0.0")
 _CONN = None
+_TLS = threading.local()
 
 
 def db():
+    """返回当前线程的库连接。
+
+    并发封存请求跑在不同线程上，若共用一个连接，一线程 BEGIN IMMEDIATE 后
+    另一线程会看到「transaction within a transaction」。线程局部连接让争用
+    真正下沉到 SQLite 文件写锁与「收锅封存卡」，同库文件、同一份表与触发器。
+    """
     global _CONN
+    conn = getattr(_TLS, "conn", None)
+    if conn is not None:
+        return conn
     if _CONN is None:
         _CONN = store.bootstrap()
         identity.ensure_demo_staff(_CONN)
         denier_stub.ensure(_CONN)
         bath_stub.ensure(_CONN)
         _CONN.commit()
-    return _CONN
+    # 同库文件再开一路连接（schema/触发器已由首连建立，文件库全局可见）。
+    conn = store.open_db()
+    _TLS.conn = conn
+    return conn
 
 
 @app.on_event("startup")
@@ -62,6 +76,8 @@ def actor_from(authorization: str | None, *, write: bool = False) -> dict:
 def map_err(exc: Exception) -> HTTPException:
     if isinstance(exc, LookupError):
         return HTTPException(status_code=404, detail=str(exc))
+    if isinstance(exc, mutex.PotSealCardBusy):
+        return HTTPException(status_code=409, detail=str(exc))
     if isinstance(exc, policy.PolicyError):
         return HTTPException(status_code=400, detail=str(exc))
     if isinstance(exc, PermissionError):

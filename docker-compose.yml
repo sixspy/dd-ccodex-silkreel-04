@@ -1,4 +1,4 @@
-services:
+﻿services:
   silkreel:
     build: .
     ports:
@@ -7,3 +7,9 @@ services:
       - ./data:/data
     environment:
       SILKREEL_DB: /data/silkreel.db
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:13340/api/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 15s

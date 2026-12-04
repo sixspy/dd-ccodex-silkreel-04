@@ -110,6 +110,30 @@ def session_cycles(conn, session_id: int) -> list[dict]:
     )
 
 
+def pot_close_state(conn, session_id: int) -> dict | None:
+    """煮茧侧落笔的收锅状态：封存页/总览同源读取，禁止各端自行猜收锅态。
+
+    silkreel-04 双侧落笔之一（煮茧场次服务侧）：铜锣（收锅戳）未响时
+    closed=0 且 closed_at 为空，纤度封存服务据此禁盖正式封存章。
+    """
+    row = store.fetchone(
+        conn,
+        """
+        SELECT s.id, s.session_code, s.status, s.closed, s.closed_at,
+               b.batch_code
+        FROM cook_sessions s
+        JOIN cocoon_batches b ON b.id=s.batch_id
+        WHERE s.id=?
+        """,
+        (session_id,),
+    )
+    if row is None:
+        return None
+    row = dict(row)
+    row["gong_rung"] = bool(row["closed"]) and bool(row["closed_at"])
+    return row
+
+
 def session_board(conn) -> dict:
     rows = list_sessions(conn)
     open_n = sum(1 for r in rows if not r["closed"])
