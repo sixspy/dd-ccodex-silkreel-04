@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>总览 · 缫丝煮茧台</title>
+  <link rel="stylesheet" href="/assets/app.css" />
+</head>
+<body data-page="dashboard">
+  <div class="shell">
+    <div class="topbar">
+      <div class="brand">缫丝煮茧<em>台</em></div>
+      <div>
+        <span id="userbar" class="muted"></span>
+        <button id="logout-btn" class="btn ghost" type="button">退出</button>
+      </div>
+    </div>
+    <nav class="hnav">
+      <a href="/index.html">总览</a>
+      <a href="/cocoon.html">茧批分拣</a>
+      <a href="/cook.html">煮茧场次</a>
+      <a href="/denier.html">纤度封存</a>
+      <a href="/skein.html">丝绞发运</a>
+      <a href="/stubs.html">外设空桩</a>
+    </nav>
+    <div id="stepbar" class="stepbar"></div>
+    <div id="dash-err"></div>
+    <h1>工序看板</h1>
+    <div id="kpi-grid" class="grid three"></div>
+    <h2 style="margin-top:24px;">主链路步进</h2>
+    <div id="pipeline-list" class="grid two"></div>
+  </div>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

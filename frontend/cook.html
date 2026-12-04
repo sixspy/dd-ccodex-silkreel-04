@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>煮茧场次 · 缫丝煮茧台</title>
+  <link rel="stylesheet" href="/assets/app.css" />
+</head>
+<body data-page="cook">
+  <div class="shell">
+    <div class="topbar">
+      <div class="brand">煮茧<em>场次</em></div>
+      <div><span id="userbar" class="muted"></span><button id="logout-btn" class="btn ghost" type="button">退出</button></div>
+    </div>
+    <nav class="hnav">
+      <a href="/index.html">总览</a>
+      <a href="/cocoon.html">茧批分拣</a>
+      <a href="/cook.html">煮茧场次</a>
+      <a href="/denier.html">纤度封存</a>
+      <a href="/skein.html">丝绞发运</a>
+      <a href="/stubs.html">外设空桩</a>
+    </nav>
+    <div id="stepbar" class="stepbar"></div>
+    <div id="page-err"></div>
+    <div class="card">
+      <h2>开煮茧场次</h2>
+      <p class="muted">须茧批已锁定且槽温空桩已联机。</p>
+      <form id="cook-form" class="inline">
+        <label>场次号</label><input name="session_code" required />
+        <label>茧批 ID（已锁）</label><input name="batch_id" type="number" value="2" />
+        <label>槽列</label>
+        <select name="bath_lane">
+          <option>甲列</option><option>乙列</option><option>丙列</option><option>丁列</option>
+        </select>
+        <label>循环数</label><input name="target_cycles" type="number" value="3" />
+        <label>备注</label><input name="note" />
+        <button class="btn" type="submit">开场</button>
+      </form>
+    </div>
+    <div class="card"><h2>场次列表</h2><div id="cook-list"></div></div>
+  </div>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

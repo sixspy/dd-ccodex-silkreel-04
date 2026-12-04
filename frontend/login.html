@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>登录 · 缫丝煮茧台</title>
+  <link rel="stylesheet" href="/assets/app.css" />
+</head>
+<body data-page="login">
+  <div class="shell login-wrap card">
+    <div class="brand">缫丝煮茧<em>纤度封存</em>台</div>
+    <p class="muted" style="text-align:center;margin-bottom:18px;">
+      缫丝工 reeler / silk-demo · 巡台 viewer / silk-demo
+    </p>
+    <div id="login-err"></div>
+    <form id="login-form" class="inline">
+      <label>工号</label>
+      <input name="login_name" value="reeler" required />
+      <label>口令</label>
+      <input name="password" type="password" value="silk-demo" required />
+      <button class="btn" type="submit">进入煮茧台</button>
+    </form>
+  </div>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

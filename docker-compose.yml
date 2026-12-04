@@ -1,0 +1,9 @@
+services:
+  silkreel:
+    build: .
+    ports:
+      - "13314:13340"
+    volumes:
+      - ./data:/data
+    environment:
+      SILKREEL_DB: /data/silkreel.db

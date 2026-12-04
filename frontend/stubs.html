@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>外设空桩 · 缫丝煮茧台</title>
+  <link rel="stylesheet" href="/assets/app.css" />
+</head>
+<body data-page="stubs">
+  <div class="shell">
+    <div class="topbar">
+      <div class="brand">外置<em>纤度仪与槽温</em></div>
+      <div><span id="userbar" class="muted"></span><button id="logout-btn" class="btn ghost" type="button">退出</button></div>
+    </div>
+    <nav class="hnav">
+      <a href="/index.html">总览</a>
+      <a href="/cocoon.html">茧批分拣</a>
+      <a href="/cook.html">煮茧场次</a>
+      <a href="/denier.html">纤度封存</a>
+      <a href="/skein.html">丝绞发运</a>
+      <a href="/stubs.html">外设空桩</a>
+    </nav>
+    <div id="page-err"></div>
+    <div class="grid two">
+      <div class="card">
+        <h2>纤度仪空桩</h2>
+        <p id="denier-stub" class="muted"></p>
+        <form id="denier-stub-form" class="inline">
+          <label>联机</label>
+          <select name="linked"><option value="1">是</option><option value="0">否</option></select>
+          <label>模拟读数 旦</label><input name="last_denier" type="number" step="0.01" value="21.5" />
+          <button class="btn" type="submit">写入空桩</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2>煮茧槽温空桩</h2>
+        <p id="bath-stub" class="muted"></p>
+        <form id="bath-stub-form" class="inline">
+          <label>联机</label>
+          <select name="linked"><option value="1">是</option><option value="0">否</option></select>
+          <label>模拟温度 ℃</label><input name="last_temp_c" type="number" step="0.1" value="96.5" />
+          <button class="btn" type="submit">写入空桩</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

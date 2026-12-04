@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>纤度封存 · 缫丝煮茧台</title>
+  <link rel="stylesheet" href="/assets/app.css" />
+</head>
+<body data-page="denier">
+  <div class="shell">
+    <div class="topbar">
+      <div class="brand">纤度<em>曲线封存</em></div>
+      <div><span id="userbar" class="muted"></span><button id="logout-btn" class="btn ghost" type="button">退出</button></div>
+    </div>
+    <nav class="hnav">
+      <a href="/index.html">总览</a>
+      <a href="/cocoon.html">茧批分拣</a>
+      <a href="/cook.html">煮茧场次</a>
+      <a href="/denier.html">纤度封存</a>
+      <a href="/skein.html">丝绞发运</a>
+      <a href="/stubs.html">外设空桩</a>
+    </nav>
+    <div id="stepbar" class="stepbar"></div>
+    <div id="page-err"></div>
+    <div class="card">
+      <h2>建纤度曲线草稿</h2>
+      <p class="muted">正式曲线须煮茧已收锅；正式抱合检须曲线已封存。</p>
+      <form id="curve-form" class="inline">
+        <label>曲线号</label><input name="curve_code" required />
+        <label>煮茧场次 ID</label><input name="session_id" type="number" />
+        <label>缫丝列</label><input name="spindle_lane" value="甲列" />
+        <label>影子曲线</label>
+        <select name="as_shadow"><option value="0">否</option><option value="1">是</option></select>
+        <button class="btn" type="submit">创建</button>
+      </form>
+    </div>
+    <div class="card"><h2>曲线列表</h2><div id="curve-list"></div></div>
+  </div>
+  <script src="/assets/app.js"></script>
+</body>
+</html>
